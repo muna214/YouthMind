@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouthMind • Chat</title>
+
+<style>
+
+/* ================= THEME ================= */
+:root{
+  --bg1:#a8edea;
+  --bg2:#fed6e3;
+  --panel:rgba(255,255,255,0.7);
+  --text:#1e293b;
+  --muted:#64748b;
+  --accent:#10a37f;
+}
+
+/* ================= GLOBAL ================= */
+*{box-sizing:border-box; margin:0; padding:0;}
+
+body{
+  font-family:system-ui;
+  height:100vh;
+  overflow:hidden;
+  background:linear-gradient(-45deg,var(--bg1),var(--bg2));
+  background-size:400% 400%;
+  animation:bgMove 10s ease infinite;
+}
+
+@keyframes bgMove{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* ================= WRAPPER ================= */
+.wrapper{
+  display:flex;
+  height:100vh;
+}
+
+/* ================= SIDEBAR ================= */
+.sidebar{
+  width:260px;
+  background:var(--panel);
+  backdrop-filter:blur(15px);
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  border-right:1px solid rgba(0,0,0,0.05);
+  animation:fadeLeft .6s ease;
+}
+
+@keyframes fadeLeft{
+  from{opacity:0; transform:translateX(-20px)}
+  to{opacity:1; transform:translateX(0)}
+}
+
+.sb-btn{
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  background:white;
+  cursor:pointer;
+  font-weight:600;
+  transition:.3s;
+}
+
+.sb-btn:hover{
+  transform:scale(1.03);
+  background:#e0f2f1;
+}
+
+.chat-item{
+  padding:10px;
+  border-radius:10px;
+  background:rgba(255,255,255,0.6);
+  cursor:pointer;
+  transition:.3s;
+}
+
+.chat-item:hover{
+  background:white;
+  transform:translateX(3px);
+}
+
+/* ================= MAIN ================= */
+.main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  margin:20px;
+  border-radius:18px;
+  overflow:hidden;
+  background:var(--panel);
+  backdrop-filter:blur(15px);
+  box-shadow:0 20px 50px rgba(0,0,0,0.1);
+  animation:fadeRight .6s ease;
+}
+
+@keyframes fadeRight{
+  from{opacity:0; transform:translateX(20px)}
+  to{opacity:1; transform:translateX(0)}
+}
+
+/* ================= TOPBAR ================= */
+.topbar{
+  padding:16px;
+  font-size:18px;
+  font-weight:700;
+  color:var(--text);
+  background:rgba(255,255,255,0.5);
+  border-bottom:1px solid rgba(0,0,0,0.05);
+}
+
+/* ================= STREAM ================= */
+.stream{
+  flex:1;
+  padding:20px;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+/* messages */
+.msg{
+  max-width:70%;
+  padding:12px 16px;
+  border-radius:14px;
+  font-size:14px;
+  line-height:1.5;
+  animation:pop .25s ease;
+}
+
+@keyframes pop{
+  from{transform:scale(0.95); opacity:0}
+  to{transform:scale(1); opacity:1}
+}
+
+.user{
+  background:var(--accent);
+  color:white;
+  align-self:flex-end;
+}
+
+.bot{
+  background:white;
+  border:1px solid rgba(0,0,0,0.08);
+  align-self:flex-start;
+}
+
+/* ================= COMPOSER ================= */
+.composer{
+  display:flex;
+  padding:12px;
+  background:rgba(255,255,255,0.6);
+  border-top:1px solid rgba(0,0,0,0.05);
+}
+
+.ta{
+  flex:1;
+  border:none;
+  outline:none;
+  padding:10px;
+  border-radius:12px;
+  background:white;
+}
+
+.send{
+  margin-left:10px;
+  padding:10px 14px;
+  border:none;
+  border-radius:12px;
+  background:var(--accent);
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.send:hover{
+  transform:scale(1.05);
+}
+
+/* scrollbar */
+.stream::-webkit-scrollbar{
+  width:6px;
+}
+.stream::-webkit-scrollbar-thumb{
+  background:rgba(0,0,0,0.2);
+  border-radius:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <button class="sb-btn" onclick="newChat()">＋ New Chat</button>
+
+    <div id="chatList"></div>
+
+    <div style="margin-top:auto;font-size:12px;color:var(--muted)">
+      <strong>{{ username }}</strong><br>
+      Logged in
+    </div>
+
+    <button class="sb-btn" onclick="logout()">Logout</button>
+
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <div class="topbar">🌿 YouthMind Chat</div>
+
+    <div class="stream" id="stream"></div>
+
+    <div class="composer">
+      <textarea id="composer" class="ta" placeholder="Type your message..."></textarea>
+      <button class="send" onclick="sendMessage()">Send</button>
+    </div>
+
+  </main>
+
+</div>
+
+<script>
+
+let sessions = {};
+let current = null;
+
+const stream = document.getElementById('stream');
+const composer = document.getElementById('composer');
+const chatList = document.getElementById('chatList');
+
+function newChat(){
+  current = Date.now();
+  sessions[current] = [];
+  renderChats();
+}
+
+function renderChats(){
+  chatList.innerHTML = "";
+
+  Object.keys(sessions).reverse().forEach(id=>{
+    const div = document.createElement("div");
+    div.className = "chat-item";
+    div.innerText = sessions[id][0]?.text || "New Chat";
+    div.onclick = ()=>{ current=id; loadChat(); };
+    chatList.appendChild(div);
+  });
+}
+
+function loadChat(){
+  stream.innerHTML="";
+  (sessions[current]||[]).forEach(m=>{
+    appendMsg(m.role,m.text,false);
+  });
+}
+
+function appendMsg(role,text,save=true){
+  const div = document.createElement("div");
+  div.className="msg "+role;
+  div.innerText=text;
+  stream.appendChild(div);
+  stream.scrollTop=stream.scrollHeight;
+
+  if(save && current){
+    sessions[current].push({role,text});
+  }
+}
+
+function sendMessage(){
+  const txt = composer.value.trim();
+  if(!txt) return;
+
+  appendMsg("user",txt);
+  composer.value="";
+
+  fetch("/get_response",{
+    method:"POST",
+    headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:new URLSearchParams({user_input:txt})
+  })
+  .then(r=>r.json())
+  .then(d=>{
+    appendMsg("bot",d.response || "...");
+  });
+}
+
+function logout(){
+  window.location.href="/logout";
+}
+
+newChat();
+
+</script>
+
+</body>
+</html>

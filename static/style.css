@@ -1,0 +1,18 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+}
+nav a {
+    margin-right: 10px;
+    text-decoration: none;
+    font-weight: bold;
+}
+.container {
+    max-width: 700px;
+    margin: auto;
+}
+.flashes {
+    list-style-type: none;
+    padding: 0;
+    color: red;
+}

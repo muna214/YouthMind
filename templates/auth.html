@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>YouthMind • Login / Register</title>
+
+<style>
+
+:root{
+  --accent:#10a37f;
+  --muted:#667085;
+  --border:#e5e7eb;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:system-ui;
+  overflow:hidden;
+
+  /* animated background */
+  background: linear-gradient(-45deg, #a8edea, #fed6e3, #d3ffe6, #ffd6f5);
+  background-size:400% 400%;
+  animation: bgMove 10s ease infinite;
+}
+
+@keyframes bgMove{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* layout */
+.auth-shell{
+  display:flex;
+  min-height:100vh;
+}
+
+/* LEFT */
+.brand{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:40px;
+  color:#0f172a;
+  animation: fadeInLeft 1s ease;
+}
+
+@keyframes fadeInLeft{
+  from{opacity:0; transform:translateX(-40px)}
+  to{opacity:1; transform:translateX(0)}
+}
+
+/* logo */
+.logo{
+  width:90px;
+  height:90px;
+  background:white;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-size:32px;
+  box-shadow:0 10px 30px rgba(0,0,0,.15);
+  margin-bottom:15px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.1)}
+  100%{transform:scale(1)}
+}
+
+.brand h1{
+  margin:10px 0 5px;
+}
+
+.brand p{
+  max-width:300px;
+  color:#334155;
+}
+
+/* motivation */
+.quote{
+  margin-top:15px;
+  font-style:italic;
+  font-size:14px;
+  color:#1e293b;
+  background:rgba(255,255,255,0.4);
+  padding:10px 15px;
+  border-radius:12px;
+  backdrop-filter: blur(10px);
+}
+
+/* RIGHT */
+.panel{
+  flex:1;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  animation: fadeInRight 1s ease;
+}
+
+@keyframes fadeInRight{
+  from{opacity:0; transform:translateX(40px)}
+  to{opacity:1; transform:translateX(0)}
+}
+
+/* card */
+.card{
+  width:100%;
+  max-width:420px;
+  background:rgba(255,255,255,0.75);
+  backdrop-filter:blur(15px);
+  padding:28px;
+  border-radius:18px;
+  box-shadow:0 20px 50px rgba(0,0,0,.2);
+}
+
+/* tabs */
+.tabs{
+  display:flex;
+  gap:10px;
+  margin-bottom:15px;
+}
+
+.tab{
+  flex:1;
+  text-align:center;
+  padding:10px;
+  cursor:pointer;
+  background:#fff;
+  border-radius:10px;
+  font-weight:600;
+  transition:.3s;
+}
+
+.tab.active{
+  background:var(--accent);
+  color:#fff;
+  transform:scale(1.05);
+}
+
+/* forms */
+.form{
+  display:none;
+}
+
+.form.active{
+  display:block;
+  animation: fade 0.4s ease;
+}
+
+@keyframes fade{
+  from{opacity:0; transform:translateY(10px)}
+  to{opacity:1; transform:translateY(0)}
+}
+
+input{
+  width:100%;
+  padding:12px;
+  margin-bottom:10px;
+  border-radius:10px;
+  border:1px solid var(--border);
+}
+
+button{
+  width:100%;
+  padding:12px;
+  background:var(--accent);
+  color:white;
+  border:none;
+  border-radius:10px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover{
+  transform:translateY(-2px);
+}
+
+/* small text */
+.small{
+  text-align:center;
+  font-size:12px;
+  color:var(--muted);
+  margin-top:10px;
+}
+
+</style>
+</head>
+
+<body onload="showForm('login')">
+
+<div class="auth-shell">
+
+  <!-- LEFT -->
+  <section class="brand">
+
+    <div class="logo">💚</div>
+
+    <h1>YouthMind</h1>
+
+    <p>Your mental wellness companion chatbot</p>
+
+    <div class="quote">
+      “Mental health is just as important as physical health. You are allowed to feel tired, broken, or lost, but never give up on yourself. Healing takes time, and every small step matters. Be kind to your mind, believe in your strength, and remember—your story is not over yet, keep going forward.”
+    </div>
+
+  </section>
+
+  <!-- RIGHT -->
+  <section class="panel">
+
+    <div class="card">
+
+      <!-- TABS -->
+      <div class="tabs">
+        <div class="tab active" id="loginTab" onclick="showForm('login')">Login</div>
+        <div class="tab" id="registerTab" onclick="showForm('register')">Register</div>
+      </div>
+
+      <!-- LOGIN -->
+      <form id="loginForm" class="form active" method="POST" action="/login">
+        <input name="username" placeholder="Username">
+        <input name="password" type="password" placeholder="Password">
+        <button>Login</button>
+      </form>
+
+      <!-- REGISTER -->
+      <form id="registerForm" class="form" method="POST" action="/register">
+        <input name="username" placeholder="Username">
+        <input name="email" placeholder="Email">
+        <input name="password" type="password" placeholder="Password">
+        <button>Create Account</button>
+      </form>
+
+      <div class="small">
+        Stay strong • Stay positive • You are not alone
+      </div>
+
+    </div>
+
+  </section>
+
+</div>
+
+<script>
+
+function showForm(type){
+
+  const loginForm = document.getElementById("loginForm");
+  const registerForm = document.getElementById("registerForm");
+
+  const loginTab = document.getElementById("loginTab");
+  const registerTab = document.getElementById("registerTab");
+
+  loginForm.classList.remove("active");
+  registerForm.classList.remove("active");
+
+  loginTab.classList.remove("active");
+  registerTab.classList.remove("active");
+
+  if(type === "login"){
+    loginForm.classList.add("active");
+    loginTab.classList.add("active");
+  }else{
+    registerForm.classList.add("active");
+    registerTab.classList.add("active");
+  }
+}
+
+</script>
+
+</body>
+</html>
